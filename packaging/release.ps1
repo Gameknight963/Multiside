@@ -5,14 +5,15 @@ param(
     [string]$Mode,
     [Parameter(Mandatory = $true)]
     [string]$Tag,
-    [string]$AssetDirectory = 'artifacts/packages'
+    [string]$AssetDirectory = 'artifacts/packages',
+    [string]$RepositoryDirectory = (Split-Path $PSScriptRoot -Parent)
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$repoRoot = Split-Path $PSScriptRoot -Parent
-$config = Get-Content (Join-Path $PSScriptRoot 'package.json') -Raw | ConvertFrom-Json
+$repoRoot = [IO.Path]::GetFullPath($RepositoryDirectory)
+$config = Get-Content (Join-Path $repoRoot 'packaging/package.json') -Raw | ConvertFrom-Json
 if ($Tag -notmatch '^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
     throw 'Release tags must have the form v1.2.3.'
 }
@@ -47,7 +48,7 @@ function Invoke-Gh {
 
 function Get-LivePackage {
     try {
-        return Invoke-RestMethod "https://thunderstore.io/api/experimental/package/$($config.namespace)/$($config.name)/"
+        return Invoke-RestMethod "https://thunderstore.io/api/experimental/package/$($config.namespace)/$($config.name)/?check=$([guid]::NewGuid().ToString('N'))"
     } catch {
         $response = $_.Exception.PSObject.Properties['Response']
         if ($response -and $response.Value -and [int]$response.Value.StatusCode -eq 404) { return $null }
@@ -74,7 +75,7 @@ $reportPath = Join-Path $assetRoot 'package-report.json'
 
 if ($Mode -eq 'Publish') {
     if ([string]::IsNullOrWhiteSpace($env:TCLI_AUTH_TOKEN)) { throw 'Missing TCLI_AUTH_TOKEN secret.' }
-    $release = (Invoke-Gh release view $Tag --json isDraft,isPrerelease,tagName) | ConvertFrom-Json
+    $release = (Invoke-Gh release view $Tag --json 'isDraft,isPrerelease,tagName') | ConvertFrom-Json
     if ($release.isDraft -or $release.isPrerelease -or $release.tagName -ne $Tag) {
         throw 'Only published stable releases can be uploaded to Thunderstore.'
     }

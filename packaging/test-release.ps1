@@ -33,6 +33,9 @@ function global:Invoke-RestMethod {
 function global:gh {
  $global:LASTEXITCODE = 0
  if ($args[0] -eq 'release' -and $args[1] -eq 'view') {
+  if ($args.Count -ne 5 -or $args[4] -is [array] -or $args[4] -ne 'isDraft,isPrerelease,tagName') {
+   throw 'Release view JSON fields must be one quoted CLI argument'
+  }
   return (@{isDraft=$false;isPrerelease=$global:prerelease;tagName=$tag} | ConvertTo-Json)
  }
  if ($args[1] -eq 'download') { $global:downloaded = $true; return }
