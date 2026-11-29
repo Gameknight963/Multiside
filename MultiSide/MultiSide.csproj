@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <AssemblyName>Multiside</AssemblyName>
@@ -19,10 +19,6 @@
     </Reference>
     <Reference Include="MelonLoader">
       <HintPath>..\dependencies\MelonLoader.dll</HintPath>
-			<Private>false</Private>
-		</Reference>
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>..\dependencies\Newtonsoft.Json.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
     <Reference Include="PhotonChat">

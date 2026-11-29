@@ -1,0 +1,36 @@
+name: Package preview
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Optional version check; must match the source version
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        if: ${{ env.ACT != 'true' }}
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        if: ${{ env.ACT != 'true' }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and validate packages
+        shell: powershell
+        working-directory: ${{ env.ACT_LOCAL_WORKSPACE || github.workspace }}
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: ./packaging/package.ps1 -Version $env:PACKAGE_VERSION
+      - name: Upload preview artifacts
+        if: ${{ env.ACT != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-preview
+          path: artifacts/packages/*
+          if-no-files-found: error

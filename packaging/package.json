@@ -1,0 +1,38 @@
+{
+  "name": "Multiside",
+  "namespace": "gameknight963",
+  "community": "miside-zero",
+  "website": "https://github.com/Gameknight963/Multiside",
+  "description": "A multiplayer mod for Miside Zero using the Photon SDK",
+  "projects": [
+    "MultiSide/MultiSide.csproj"
+  ],
+  "versionSource": "MultiSide/Core.cs",
+  "versionPattern": "MelonInfo\\([^,]+,\\s*\"[^\"]+\",\\s*\"(\\d+\\.\\d+\\.\\d+)\"",
+  "readme": "packaging/README.md",
+  "dependencies": [
+    "LavaGang-MelonLoader-0.7.3"
+  ],
+  "files": [
+    {
+      "source": "MultiSide/bin/Release/net472/Multiside.dll",
+      "destination": "Mods/Multiside.dll"
+    },
+    {
+      "source": "MultiSide/bin/Release/net472/Multiside.shared.dll",
+      "destination": "Mods/Multiside.shared.dll"
+    },
+    {
+      "source": "dependencies/photon/PhotonChat.dll",
+      "destination": "UserLibs/PhotonChat.dll"
+    },
+    {
+      "source": "dependencies/photon/PhotonClient.dll",
+      "destination": "UserLibs/PhotonClient.dll"
+    },
+    {
+      "source": "dependencies/photon/PhotonRealtime.dll",
+      "destination": "UserLibs/PhotonRealtime.dll"
+    }
+  ]
+}

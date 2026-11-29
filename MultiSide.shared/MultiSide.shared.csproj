@@ -1,6 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
+    <AssemblyName>Multiside.shared</AssemblyName>
 		<LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
 	<RootNamespace>Multiside.Shared</RootNamespace>
