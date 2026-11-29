@@ -1,7 +1,7 @@
 ﻿using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(MultiSide.Core), "Multiside", "2.0.0", "gameknight963")]
+[assembly: MelonInfo(typeof(MultiSide.Core), "Multiside", "2.0.1", "gameknight963")]
 
 namespace MultiSide
 {
