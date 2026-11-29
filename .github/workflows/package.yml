@@ -1,36 +1,65 @@
-name: Package preview
+name: Package and draft release
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       version:
-        description: Optional version check; must match the source version
+        description: Optional preview version check; must match the source version
         required: false
         type: string
 permissions:
   contents: read
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   package:
     runs-on: windows-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
     steps:
       - name: Check out source
         if: ${{ env.ACT != 'true' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Set up .NET
         if: ${{ env.ACT != 'true' }}
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: 10.0.x
+      - name: Validate release version
+        if: github.event_name == 'push'
+        shell: powershell
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: ./packaging/release.ps1 -Mode Validate -Tag $env:RELEASE_TAG
       - name: Build and validate packages
         shell: powershell
         working-directory: ${{ env.ACT_LOCAL_WORKSPACE || github.workspace }}
         env:
           PACKAGE_VERSION: ${{ inputs.version }}
-        run: ./packaging/package.ps1 -Version $env:PACKAGE_VERSION
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $version = $env:PACKAGE_VERSION
+          if ($env:GITHUB_EVENT_NAME -eq 'push') { $version = $env:RELEASE_TAG.Substring(1) }
+          ./packaging/package.ps1 -Version $version
+      - name: Test release validation and publishing without credentials
+        shell: powershell
+        working-directory: ${{ env.ACT_LOCAL_WORKSPACE || github.workspace }}
+        run: ./packaging/test-release.ps1
       - name: Upload preview artifacts
         if: ${{ env.ACT != 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: package-preview
           path: artifacts/packages/*
           if-no-files-found: error
+      - name: Create draft release with built assets
+        if: github.event_name == 'push'
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: ./packaging/release.ps1 -Mode Draft -Tag $env:RELEASE_TAG
